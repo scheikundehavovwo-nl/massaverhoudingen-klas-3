@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekenen met massaverhoudingen</title>
+<style>
+  :root{
+    --ink:#12211a; --muted:#5a6b62; --groen:#0f7a4d; --groen-donker:#0b5c3a;
+    --groen-zacht:#e6f3ea; --rood:#a92b21; --rood-zacht:#fdecea;
+    --lijn:#dde7e1; --kaart:#ffffff; --bg:#f4f8f5;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 110px}
+  .eyebrow{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--groen);font-weight:700;margin:0 0 8px}
+  h1{font-size:clamp(1.55rem,4.2vw,2.1rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
+  .lead{margin:0 0 16px;color:#42544a;max-width:64ch}
+  a.knop-link{display:inline-block;background:var(--groen);color:#fff;text-decoration:none;
+    font-weight:600;padding:9px 18px;border-radius:999px}
+  a.knop-link:hover{background:var(--groen-donker)}
+  .card{background:var(--kaart);border:1px solid var(--lijn);border-radius:16px;padding:22px;
+    margin:0 0 18px;box-shadow:0 1px 2px rgba(16,60,40,.04)}
+  h2{font-size:1.2rem;margin:0 0 14px;letter-spacing:-.005em}
+  h3{font-size:1.06rem;margin:0}
+  p{margin:0 0 10px}
+  .methode{margin-top:20px}
+  ol.stappen{list-style:none;counter-reset:s;padding:0;margin:0 0 18px;display:grid;gap:10px}
+  ol.stappen li{counter-increment:s;position:relative;padding-left:38px;color:#2b3b33}
+  ol.stappen li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;
+    border-radius:50%;background:var(--groen-zacht);color:var(--groen-donker);font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:.86rem}
+  .voorbeeld{background:#fbfdfc;border:1px dashed var(--lijn);border-radius:12px;padding:16px 18px}
+  .voorbeeld h4{margin:0 0 6px;font-size:.95rem;color:var(--groen-donker)}
+  .tabelwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:300px;font-size:.9rem;margin:6px 0}
+  th,td{border:1px solid var(--lijn);padding:7px 10px;text-align:left;vertical-align:middle}
+  tbody th,tr th:first-child{font-weight:600;background:#f7faf8}
+  .letop{margin:14px 0 0;padding-left:20px;color:#2b3b33}
+  .letop li{margin-bottom:6px}
+  .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--groen-donker);background:var(--groen-zacht);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .koprij{margin-bottom:10px}
+  .verhaal{color:#33443b;margin-bottom:16px}
+  .stap{border-top:1px solid var(--lijn);padding-top:14px;margin-top:14px}
+  .staptitel{display:flex;gap:9px;align-items:center;font-weight:700;font-size:.95rem;margin-bottom:10px}
+  .staptitel .nr{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--groen);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:.82rem}
+  .opties{display:grid;gap:8px}
+  .optie{text-align:left;font:inherit;font-size:.95rem;background:#fff;border:1px solid var(--lijn);
+    border-radius:10px;padding:10px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+  .optie:hover:not(:disabled){border-color:var(--groen);background:#f7fbf8}
+  .optie:disabled{cursor:default}
+  .optie.goed{border-color:var(--groen);background:var(--groen-zacht);color:var(--groen-donker);font-weight:600}
+  .optie.fout{border-color:#e9b9b4;background:var(--rood-zacht);color:var(--rood);opacity:.85}
+  .vraag{margin-bottom:10px}
+  details{margin-top:10px}
+  details.hint,details.uitwerking{border:1px dashed var(--lijn);border-radius:10px;padding:10px 14px;background:#fbfdfc}
+  summary{cursor:pointer;color:var(--groen-donker);font-weight:600;font-size:.92rem}
+  .klein{font-size:.86rem;color:var(--muted);margin:6px 0 0}
+  .antwoordrij{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+  .antwoordrij label{font-size:.9rem;color:var(--muted)}
+  input{font:inherit;font-size:1rem;width:8.5rem;padding:8px 11px;border:1px solid var(--lijn);
+    border-radius:9px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--groen);outline-offset:1px;border-color:var(--groen)}
+  input:disabled{background:#f2f6f3;color:var(--muted)}
+  .unit{font-size:.95rem;color:#33443b;font-weight:600;min-width:1.4rem}
+  .btn{font:inherit;font-size:.92rem;font-weight:600;background:var(--groen);color:#fff;border:1px solid var(--groen);
+    padding:9px 18px;border-radius:999px;cursor:pointer}
+  .btn:hover{background:var(--groen-donker)}
+  .btn.ghost{background:#fff;color:var(--groen-donker)}
+  .btn.ghost:hover{background:var(--groen-zacht)}
+  .btn.klein{padding:6px 14px;font-size:.85rem}
+  .feedback{font-size:.93rem;margin:10px 0 0;padding:0;border-radius:9px}
+  .feedback.goed{background:var(--groen-zacht);color:var(--groen-donker);padding:10px 13px}
+  .feedback.fout{background:var(--rood-zacht);color:#7d2119;padding:10px 13px}
+  ol.uitleg{margin:10px 0 2px;padding-left:22px;font-size:.93rem;color:#2b3b33}
+  ol.uitleg li{margin-bottom:7px}
+  .drill-vgl{font-weight:700;font-size:1rem;margin-bottom:10px}
+  .drill-score{font-size:.86rem;color:var(--muted);margin:12px 0 0}
+  footer{color:var(--muted);font-size:.85rem;padding:6px 4px 0}
+  .voortgang{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(920px,calc(100% - 24px));
+    background:#fff;border:1px solid var(--lijn);border-radius:999px;box-shadow:0 6px 22px rgba(16,60,40,.14);
+    padding:10px 14px 10px 18px;display:flex;align-items:center;gap:12px;z-index:10}
+  .vg-tekst{font-size:.88rem;white-space:nowrap}
+  .vg-tekst strong{color:var(--groen-donker)}
+  .vg-balk{flex:1;height:8px;background:#e8efea;border-radius:999px;overflow:hidden;min-width:40px}
+  .vg-balk span{display:block;height:100%;width:0;background:var(--groen);border-radius:999px;transition:width .3s}
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 120px}
+    .card{padding:18px 15px}
+    .voortgang{bottom:10px;padding:9px 12px;gap:9px;border-radius:16px}
+    .vg-tekst{font-size:.8rem}
+    .optie{font-size:.93rem}
+    .antwoordrij{gap:6px}
+    input{width:6.6rem}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header>
+    <p class="eyebrow">Oefenapp · massaverhoudingen</p>
+    <h1>Rekenen aan reacties: van reactievergelijking naar grammen</h1>
+    <p class="lead">Zeven opgaven over rekenen met massaverhoudingen. Je maakt elke opgave in twee stappen: eerst de kloppende reactievergelijking, dan de hoeveelheid in gram via de massaverhouding. Je krijgt direct feedback en kunt de volledige uitwerking bekijken.</p>
+    <p><a class="knop-link" href="https://youtu.be/GjA_n0mTAyA" target="_blank" rel="noopener">Uitlegfilmpje bekijken</a></p>
+  </header>
+
+  <section class="card methode">
+    <h2>Zo werkt het</h2>
+    <ol class="stappen">
+      <li><strong>Schrijf de kloppende reactievergelijking op.</strong> Tel de atomen van elk element links en rechts.</li>
+      <li><strong>Bereken de massaverhouding.</strong> Vermenigvuldig de atoommassa's met de coëfficiënten uit de vergelijking. Die verhouding in u is dezelfde verhouding in gram.</li>
+      <li><strong>Maak een verhoudingstabel.</strong> Zet de massaverhouding van de twee stoffen boven. Zet de gegeven massa op de juiste plek en een x bij wat je wilt weten.</li>
+      <li><strong>Reken met het kruisproduct:</strong> x = gegeven massa × massa gevraagde stof ÷ massa gegeven stof.</li>
+      <li><strong>Schrijf de eenheid erbij en controleer.</strong> Klopt de orde van grootte met de massaverhouding? Moet je omrekenen naar kg of liters?</li>
+    </ol>
+    <div class="voorbeeld">
+      <h4>Voorbeeld: hoeveel g koolstofdioxide ontstaat bij 10 g methaan?</h4>
+      <p class="klein">CH₄ + 2 O₂ → CO₂ + 2 H₂O</p>
+      <div class="tabelwrap">
+        <table>
+          <tr><th></th><th>CH₄</th><th>CO₂</th></tr>
+          <tr><th>massaverhouding (u)</th><td>1 × 16,04 = 16,04</td><td>1 × 44,01 = 44,01</td></tr>
+          <tr><th>hoeveelheid (g)</th><td>10</td><td>x</td></tr>
+        </table>
+      </div>
+      <p class="klein">x = 10 × 44,01 ÷ 16,04 = <strong>27,4 g CO₂</strong></p>
+    </div>
+    <ul class="letop">
+      <li>Tel de coëfficiënten mee: 2 H₂ betekent 2 × 2,016 = 4,032 u, niet 2,016 u.</li>
+      <li>Sommige stoffen bestaan uit moleculen van twee atomen: O₂, H₂, N₂, Cl₂. Reken met de massa van het hele molecuul.</li>
+      <li>Reken eerst in gram en zet pas aan het eind om: 1 kg = 1000 g, 1 m³ = 1000 L.</li>
+    </ul>
+  </section>
+
+  <section id="opgaven" aria-label="Opgaven"></section>
+
+  <section class="card" id="drill">
+    <h2>Extra oefenen: steeds een nieuwe opgave</h2>
+    <p class="klein">Kies een willekeurige reactie en een willekeurige hoeveelheid. Gebruik de massaverhouding uit de vergelijking.</p>
+    <div id="drill-body" style="margin-top:14px"></div>
+    <p class="drill-score" id="drill-score">Nog geen opgaven gemaakt.</p>
+  </section>
+
+  <footer>
+    De zeven opgaven komen uit het oefendocument over massaverhoudingen en reacties (opgaven 1–7); de methode en de atoommassa's zijn dezelfde als in het uitlegfilmpje daarbij. De laatste sectie genereert zelf nieuwe opgaven met dezelfde reacties.
+  </footer>
+
+</main>
+
+<div class="voortgang">
+  <div class="vg-tekst"><strong id="vgGoed">0</strong> van 14 onderdelen goed</div>
+  <div class="vg-balk"><span id="vgFill"></span></div>
+  <button class="btn ghost klein" id="reset">Opnieuw</button>
+</div>
+
+<script>
+/* ---------- atoommassa's uit het oefendocument ---------- */
+const ATOM = {Al:26.98, C:12.01, Cl:35.45, Fe:55.85, H:1.008, O:16.00, P:30.97};
+
+/* ---------- de zeven opgaven ---------- */
+const opgaven = [
+  {
+    n:1, kop:"Aluminium en zuurstof",
+    verhaal:"Aluminium reageert met zuurstof tot dialuminiumtrioxide (Al₂O₃).",
+    opties:["Al + O₂ → Al₂O₃","2 Al + 3 O₂ → Al₂O₃","4 Al + 3 O₂ → 2 Al₂O₃","2 Al₂O₃ → 4 Al + 3 O₂"],
+    juist:2,
+    fout:["Niet kloppend: links 1 Al en 2 O, rechts 2 Al en 3 O.",
+          "Niet kloppend: links 2 Al en 6 O, rechts 2 Al en 3 O.",
+          "",
+          "Deze vergelijking is kloppend, maar beschrijft het omgekeerde: aluminiumoxide dat uiteenvalt."],
+    vraag:"Bereken hoeveel gram zuurstof kan reageren met 15 g aluminium.",
+    gegevenStof:"Al", gevraagdStof:"O₂", gegeven:15, eenheid:"g",
+    rmG:"4 × 26,98 = 107,92", rmW:"3 × 2 × 16,00 = 96,00",
+    mV:107.92, mW:96.00, antwoord:13.343, afgerond:"13 g", tol:0.05, noot:"",
+    invulling:"x = 15 × 96,00 ÷ 107,92 = 13,3 g → afgerond 13 g",
+    uitleg:`<ol class="uitleg">
+      <li>4 Al + 3 O₂ → 2 Al₂O₃ (links 4 Al en 6 O, rechts 4 Al en 6 O).</li>
+      <li>Massa van 4 Al: 4 × 26,98 = 107,92 u. Massa van 3 O₂: 3 × (2 × 16,00) = 96,00 u.</li>
+      <li>Die verhouding 107,92 : 96,00 geldt ook in gram: 107,92 g Al reageert met 96,00 g O₂.</li>
+      <li>x = 15 × 96,00 ÷ 107,92 = 13,3 g → afgerond 13 g zuurstof.</li>
+      <li>Controle: 96,00 is iets minder dan 107,92, dus er is iets minder zuurstof nodig dan aluminium. 13 g bij 15 g klopt daarmee.</li>
+    </ol>`
+  },
+  {
+    n:2, kop:"Verbranding van propaan",
+    verhaal:"Propaan (C₃H₈) verbrandt volledig. Hierbij ontstaan water en koolstofdioxide.",
+    opties:["C₃H₈ + 3 O₂ → 3 CO₂ + 4 H₂O","C₃H₈ + 4 O₂ → 3 CO₂ + 4 H₂O","C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O","C₃H₈ + 5 O₂ → 3 CO₂ + 2 H₂O"],
+    juist:2,
+    fout:["Niet kloppend: links 6 O, rechts 6 + 4 = 10 O.",
+          "Niet kloppend: links 8 O, rechts 10 O.",
+          "",
+          "Niet kloppend: H 8 tegen 4 en O 10 tegen 8."],
+    vraag:"Bereken hoeveel gram water ontstaat bij de volledige verbranding van 60 g propaan.",
+    gegevenStof:"C₃H₈", gevraagdStof:"H₂O", gegeven:60, eenheid:"g",
+    rmG:"3 × 12,01 + 8 × 1,008 = 44,09", rmW:"4 × (2 × 1,008 + 16,00) = 72,06",
+    mV:44.09, mW:72.06, antwoord:98.07, afgerond:"98 g", tol:0.05, noot:"",
+    invulling:"x = 60 × 72,06 ÷ 44,09 = 98,1 g → afgerond 98 g",
+    uitleg:`<ol class="uitleg">
+      <li>C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O (C 3 = 3, H 8 = 8, O 10 = 6 + 4).</li>
+      <li>Massa van C₃H₈: 3 × 12,01 + 8 × 1,008 = 44,09 u. Massa van 4 H₂O: 4 × (2 × 1,008 + 16,00) = 72,06 u.</li>
+      <li>Verhouding 44,09 : 72,06, dus 44,09 g propaan geeft 72,06 g water.</li>
+      <li>x = 60 × 72,06 ÷ 44,09 = 98,1 g → afgerond 98 g water.</li>
+      <li>Controle: per 44,09 g propaan ontstaat 72,06 g water, want er komt zuurstof bij. De massa water is dus groter dan de massa propaan: 98 g &gt; 60 g. Dat klopt.</li>
+    </ol>`
+  },
+  {
+    n:3, kop:"Verbranding van alcohol",
+    verhaal:"Alcohol (C₂H₆O) verbrandt volledig. Hierbij ontstaan water en koolstofdioxide.",
+    opties:["C₂H₆O + 2 O₂ → 2 CO₂ + 3 H₂O","C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O","C₂H₆O + 3 O₂ → 2 CO₂ + 2 H₂O","C₂H₆O + 3 O₂ → CO₂ + 3 H₂O"],
+    juist:1,
+    fout:["Niet kloppend: links 1 + 4 = 5 O, rechts 4 + 3 = 7 O.",
+          "",
+          "Niet kloppend: H 6 tegen 4 (en O 7 tegen 6).",
+          "Niet kloppend: links 2 C, rechts 1 C."],
+    vraag:"Bereken hoeveel gram alcohol je moet verbranden om 25 g water te krijgen.",
+    gegevenStof:"H₂O", gevraagdStof:"C₂H₆O", gegeven:25, eenheid:"g",
+    rmG:"3 × (2 × 1,008 + 16,00) = 54,05", rmW:"2 × 12,01 + 6 × 1,008 + 16,00 = 46,07",
+    mV:54.05, mW:46.07, antwoord:21.31, afgerond:"21 g", tol:0.05, noot:"",
+    invulling:"x = 25 × 46,07 ÷ 54,05 = 21,3 g → afgerond 21 g",
+    uitleg:`<ol class="uitleg">
+      <li>C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O (C 2 = 2, H 6 = 6, O 7 = 4 + 3).</li>
+      <li>Massa van C₂H₆O: 46,07 u. Massa van 3 H₂O: 54,05 u. Dus 46,07 g alcohol geeft 54,05 g water.</li>
+      <li>Hier is de hoeveelheid water gegeven en de hoeveelheid alcohol gevraagd: zet 25 g bij water en x bij alcohol.</li>
+      <li>x = 25 × 46,07 ÷ 54,05 = 21,3 g → afgerond 21 g alcohol.</li>
+      <li>Controle: uit 46,07 g alcohol ontstaat 54,05 g water, dus je hebt minder alcohol nodig dan er water ontstaat: 21 g &lt; 25 g. Dat klopt.</li>
+    </ol>`
+  },
+  {
+    n:4, kop:"Ontleding van ijzertrichloride",
+    verhaal:"IJzertrichloride (FeCl₃) wordt ontleed tot ijzer en chloor.",
+    opties:["2 FeCl₃ → 2 Fe + Cl₂","2 FeCl₃ → 2 Fe + 3 Cl₂","2 FeCl₃ → 3 Fe + 2 Cl₂","FeCl₃ → Fe + Cl₂"],
+    juist:1,
+    fout:["Niet kloppend: links 6 Cl, rechts 2 Cl.",
+          "",
+          "Niet kloppend: links 2 Fe, rechts 3 Fe.",
+          "Niet kloppend: links 3 Cl, rechts 2 Cl."],
+    vraag:"Bereken hoeveel gram ijzer ontstaat als er 75 g chloor ontstaat.",
+    gegevenStof:"Cl₂", gevraagdStof:"Fe", gegeven:75, eenheid:"g",
+    rmG:"3 × (2 × 35,45) = 212,70", rmW:"2 × 55,85 = 111,70",
+    mV:212.70, mW:111.70, antwoord:39.386, afgerond:"39 g", tol:0.05, noot:"",
+    invulling:"x = 75 × 111,70 ÷ 212,70 = 39,4 g → afgerond 39 g",
+    uitleg:`<ol class="uitleg">
+      <li>2 FeCl₃ → 2 Fe + 3 Cl₂. Let op: chloor is een molecuul van twee atomen (Cl₂), dus er ontstaat 3 Cl₂.</li>
+      <li>Massa van 2 Fe: 2 × 55,85 = 111,70 u. Massa van 3 Cl₂: 3 × (2 × 35,45) = 212,70 u.</li>
+      <li>75 g chloor is gegeven, de hoeveelheid ijzer is x.</li>
+      <li>x = 75 × 111,70 ÷ 212,70 = 39,4 g → afgerond 39 g ijzer.</li>
+      <li>Controle: 111,70 is ongeveer de helft van 212,70, dus er ontstaat ongeveer de helft van 75 g aan ijzer. 39 g klopt.</li>
+    </ol>`
+  },
+  {
+    n:5, kop:"Verbranding van waterstof",
+    verhaal:"Waterstof verbrandt en er ontstaat water.",
+    opties:["H₂ + O₂ → H₂O","2 H₂ + 2 O₂ → 2 H₂O","2 H₂ + O₂ → 2 H₂O","H₂ + O₂ → 2 H₂O"],
+    juist:2,
+    fout:["Niet kloppend: links 2 O, rechts 1 O.",
+          "Niet kloppend: links 4 O, rechts 2 O.",
+          "",
+          "Niet kloppend: links 2 H, rechts 4 H."],
+    vraag:"Bereken hoeveel gram zuurstof nodig is als je 36,2 g waterstof verbrandt.",
+    gegevenStof:"H₂", gevraagdStof:"O₂", gegeven:36.2, eenheid:"g",
+    rmG:"2 × (2 × 1,008) = 4,032", rmW:"2 × 16,00 = 32,00",
+    mV:4.032, mW:32.00, antwoord:287.30, afgerond:"287 g", tol:0.05, noot:"",
+    invulling:"x = 36,2 × 32,00 ÷ 4,032 = 287,3 g → afgerond 287 g",
+    uitleg:`<ol class="uitleg">
+      <li>2 H₂ + O₂ → 2 H₂O. Zuurstof is een molecuul O₂, geen los O-atoom.</li>
+      <li>Massa van 2 H₂: 2 × 2,016 = 4,032 u. Massa van O₂: 32,00 u.</li>
+      <li>4,032 g waterstof heeft 32,00 g zuurstof nodig.</li>
+      <li>x = 36,2 × 32,00 ÷ 4,032 = 287,3 g → afgerond 287 g zuurstof.</li>
+      <li>Controle: 32,00 is bijna 8 keer 4,032, dus je hebt bijna 8 × 36,2 ≈ 290 g zuurstof nodig. 287 g klopt.</li>
+    </ol>`
+  },
+  {
+    n:6, kop:"Fosfor en zuurstof",
+    verhaal:"Fosfor reageert met zuurstof tot difosforpentaoxide (P₂O₅).",
+    opties:["P + O₂ → P₂O₅","2 P + 5 O₂ → P₂O₅","4 P + 5 O₂ → 2 P₂O₅","4 P + 5 O₂ → P₂O₅"],
+    juist:2,
+    fout:["Niet kloppend: links 1 P en 2 O, rechts 2 P en 5 O.",
+          "Niet kloppend: links 10 O, rechts 5 O.",
+          "",
+          "Niet kloppend: links 4 P, rechts 2 P."],
+    vraag:"Bereken hoeveel gram zuurstof nodig is om 1,00 kg difosforpentaoxide te maken.",
+    gegevenStof:"P₂O₅", gevraagdStof:"O₂", gegeven:1000, eenheid:"g",
+    rmG:"2 × (2 × 30,97 + 5 × 16,00) = 283,88", rmW:"5 × 2 × 16,00 = 160,00",
+    mV:283.88, mW:160.00, antwoord:563.62, afgerond:"564 g", tol:0.05,
+    noot:"1,00 kg = 1000 g. Het antwoord mag in gram of in kg.",
+    invulling:"x = 1000 × 160,00 ÷ 283,88 = 563,6 g → 564 g (≈ 0,56 kg)",
+    uitleg:`<ol class="uitleg">
+      <li>4 P + 5 O₂ → 2 P₂O₅ (P 4 = 4, O 10 = 10).</li>
+      <li>Massa van 5 O₂: 5 × 2 × 16,00 = 160,00 u. Massa van 2 P₂O₅: 2 × (2 × 30,97 + 5 × 16,00) = 283,88 u.</li>
+      <li>Reken eerst om: 1,00 kg = 1000 g P₂O₅.</li>
+      <li>x = 1000 × 160,00 ÷ 283,88 = 563,6 g → 564 g zuurstof (≈ 0,56 kg).</li>
+      <li>Controle: 160,00 is kleiner dan 283,88, dus er is minder zuurstof nodig dan er P₂O₅ ontstaat. 564 g &lt; 1000 g klopt.</li>
+    </ol>`
+  },
+  {
+    n:7, kop:"Fosforzuur maken",
+    verhaal:"Fosfor, zuurstof en water reageren samen tot fosforzuur (H₃PO₄).",
+    opties:["P + O₂ + H₂O → H₃PO₄","4 P + 5 O₂ + 6 H₂O → 4 H₃PO₄","4 P + 5 O₂ + 6 H₂O → 2 H₃PO₄","2 P + 5 O₂ + 3 H₂O → 2 H₃PO₄"],
+    juist:1,
+    fout:["Niet kloppend: links 2 H en 3 O, rechts 3 H en 4 O.",
+          "",
+          "Niet kloppend: links 4 P, rechts 2 P.",
+          "Niet kloppend: links 10 + 3 = 13 O, rechts 8 O."],
+    vraag:"Bereken hoeveel kg fosforzuur je kunt maken met 400 g water.",
+    gegevenStof:"H₂O", gevraagdStof:"H₃PO₄", gegeven:400, eenheid:"kg",
+    rmG:"6 × (2 × 1,008 + 16,00) = 108,1", rmW:"4 × (3 × 1,008 + 30,97 + 4 × 16,00) = 392,0",
+    mV:108.096, mW:391.976, antwoord:1.4505, afgerond:"1,45 kg", tol:0.05,
+    noot:"Reken in gram en zet je antwoord daarna om naar kg (1 kg = 1000 g).",
+    invulling:"x = 400 × 392,0 ÷ 108,1 = 1450 g = 1,45 kg",
+    uitleg:`<ol class="uitleg">
+      <li>4 P + 5 O₂ + 6 H₂O → 4 H₃PO₄ (links 4 P, 16 O en 12 H; rechts ook).</li>
+      <li>Massa van 6 H₂O: 6 × 18,02 = 108,1 u. Massa van 4 H₃PO₄: 4 × 98,00 = 392,0 u.</li>
+      <li>400 g water is gegeven, x gram fosforzuur is gevraagd.</li>
+      <li>x = 400 × 392,0 ÷ 108,1 = 1450 g = 1,45 kg fosforzuur.</li>
+      <li>Controle: 392,0 is bijna 4 keer 108,1, dus uit 400 g water ontstaat bijna 4 × 400 = 1600 g. 1450 g klopt daarmee.</li>
+    </ol>`
+  }
+];
+
+/* ---------- helpers ---------- */
+function parseNum(s){
+  const t = String(s).replace(',', '.').replace(/[^0-9.\-]/g, '');
+  const v = parseFloat(t);
+  return isFinite(v) ? v : NaN;
+}
+function nl(n, dec){ return n.toFixed(dec).replace('.', ','); }
+function mooi(n){ return String(Number(n.toPrecision(4))).replace('.', ','); }
+function sig3(n){
+  if (n >= 1000) return String(Math.round(n)).replace('.', ',');
+  if (n >= 100) return n.toFixed(0).replace('.', ',');
+  if (n >= 10) return n.toFixed(1).replace('.', ',');
+  if (n >= 1) return n.toFixed(2).replace('.', ',');
+  return String(Number(n.toPrecision(3))).replace('.', ',');
+}
+
+/* ---------- opgaven renderen ---------- */
+const state = {};
+const wrap = document.getElementById('opgaven');
+
+function cardHTML(o){
+  const opties = o.opties.map((t,i) =>
+    `<button class="optie" data-n="${o.n}" data-i="${i}">${t}</button>`).join('');
+  const noot = o.noot ? `<p class="klein">${o.noot}</p>` : '';
+  return `
+  <article class="card opgave" id="op${o.n}">
+    <div class="koprij">
+      <span class="badge">Opgave ${o.n}</span>
+      <h3>${o.kop}</h3>
+    </div>
+    <p class="verhaal">${o.verhaal}</p>
+
+    <div class="stap">
+      <p class="staptitel"><span class="nr">1</span> Geef de kloppende reactievergelijking</p>
+      <div class="opties">${opties}</div>
+      <p class="feedback" id="fb-eq${o.n}" aria-live="polite"></p>
+    </div>
+
+    <div class="stap">
+      <p class="staptitel"><span class="nr">2</span> Bereken de hoeveelheid</p>
+      <p class="vraag">${o.vraag}</p>
+      <details class="hint">
+        <summary>Massaverhouding en verhoudingstabel bekijken</summary>
+        <div class="tabelwrap">
+          <table>
+            <tr><th></th><th>${o.gegevenStof}</th><th>${o.gevraagdStof}</th></tr>
+            <tr><th>massaverhouding (u)</th><td>${o.rmG}</td><td>${o.rmW}</td></tr>
+            <tr><th>hoeveelheid (g)</th><td>${o.gegeven}</td><td>x</td></tr>
+          </table>
+        </div>
+        <p class="klein">x = gegeven massa × massa gevraagde stof ÷ massa gegeven stof</p>
+        ${noot}
+      </details>
+      <div class="antwoordrij">
+        <label for="in${o.n}">Jouw antwoord</label>
+        <input id="in${o.n}" inputmode="decimal" autocomplete="off" placeholder="...">
+        <span class="unit">${o.eenheid}</span>
+        <button class="btn check" data-n="${o.n}">Controleer</button>
+      </div>
+      <p class="feedback" id="fb-num${o.n}" aria-live="polite"></p>
+      <details class="uitwerking">
+        <summary>Volledige uitwerking (bekijk pas na een eigen poging)</summary>
+        ${o.uitleg}
+      </details>
+    </div>
+  </article>`;
+}
+
+function render(){
+  wrap.innerHTML = opgaven.map(cardHTML).join('');
+  Object.keys(state).forEach(k => delete state[k]);
+  opgaven.forEach(o => {
+    state['eq' + o.n] = {status:'open', tries:0};
+    state['num' + o.n] = {status:'open', tries:0};
+  });
+  opgaven.forEach(o => {
+    const inp = document.getElementById('in' + o.n);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') handleCheck(o.n); });
+  });
+  update();
+}
+
+/* ---------- controleren ---------- */
+wrap.addEventListener('click', e => {
+  const optie = e.target.closest('.optie');
+  if (optie){
+    const n = +optie.dataset.n, i = +optie.dataset.i;
+    const o = opgaven.find(x => x.n === n);
+    const st = state['eq' + n];
+    const fb = document.getElementById('fb-eq' + n);
+    if (st.status === 'goed') return;
+    st.tries++;
+    if (i === o.juist){
+      st.status = 'goed';
+      optie.classList.add('goed');
+      wrap.querySelectorAll('.optie[data-n="' + n + '"]').forEach(b => b.disabled = true);
+      fb.className = 'feedback goed';
+      fb.innerHTML = 'Goed! ' + (st.tries === 1 ? 'Je had de vergelijking in één keer.' : 'Deze vergelijking is kloppend.') +
+        ' Controle: tel de atomen van elk element links en rechts.';
+      update();
+    } else {
+      optie.classList.add('fout');
+      optie.disabled = true;
+      fb.className = 'feedback fout';
+      fb.textContent = o.fout[i] + ' Tel per element de atomen links en rechts, en let op de toestand van de stoffen.';
+    }
+    return;
+  }
+  const knop = e.target.closest('.check');
+  if (knop) handleCheck(+knop.dataset.n);
+});
+
+function handleCheck(n){
+  const o = opgaven.find(x => x.n === n);
+  const inp = document.getElementById('in' + n);
+  const fb = document.getElementById('fb-num' + n);
+  const st = state['num' + n];
+  if (st.status === 'goed') return;
+  const raw = inp.value.trim();
+  const val = parseNum(raw);
+  if (raw === '' || !isFinite(val)){
+    fb.className = 'feedback fout';
+    fb.textContent = 'Vul eerst een getal in (met een punt of een komma als decimaalteken).';
+    return;
+  }
+  st.tries++;
+  if (Math.abs(val - o.antwoord) / o.antwoord <= o.tol){
+    st.status = 'goed';
+    inp.disabled = true;
+    fb.className = 'feedback goed';
+    fb.innerHTML = 'Goed! ' + o.invulling + '.' + (st.tries > 1 ? ' (Je had wel een extra poging nodig.)' : '');
+    update();
+    return;
+  }
+  let extra = '';
+  if (o.eenheid === 'kg' && Math.abs(val - o.antwoord * 1000) / (o.antwoord * 1000) <= o.tol){
+    extra = ' Je antwoord lijkt in gram te staan, maar er wordt om kilogram gevraagd.';
+  }
+  if (st.tries >= 2){
+    st.status = 'gezien';
+    fb.className = 'feedback fout';
+    fb.innerHTML = 'Het juiste antwoord is <strong>' + o.afgerond + '</strong> (' + o.invulling + ').' +
+      extra + ' Bekijk de uitwerking hieronder om te zien waar het misging.';
+    update();
+  } else {
+    fb.className = 'feedback fout';
+    fb.innerHTML = 'Nog niet goed.' + extra + ' Controleer: (1) staan de juiste twee stoffen in je tabel, ' +
+      '(2) heb je de coëfficiënten uit de vergelijking meegerekend bij de massaverhouding, ' +
+      '(3) gebruik je x = gegeven massa × massa gevraagde stof ÷ massa gegeven stof.';
+  }
+}
+
+function update(){
+  const keys = Object.keys(state);
+  const goed = keys.filter(k => state[k].status === 'goed').length;
+  const gezien = keys.filter(k => state[k].status === 'gezien').length;
+  document.querySelector('.vg-tekst').innerHTML = '<strong id="vgGoed">' + goed + '</strong> van 14 onderdelen goed' +
+    (gezien ? ' · ' + gezien + ' antwoord bekeken' : '');
+  document.getElementById('vgFill').style.width = (goed / 14 * 100) + '%';
+}
+
+document.getElementById('reset').addEventListener('click', render);
+
+/* ---------- extra oefenen: nieuwe opgaven ---------- */
+const REACTIES = [
+  {vgl:"CH₄ + 2 O₂ → CO₂ + 2 H₂O", stoffen:[["CH₄",16.04],["O₂",64.00],["CO₂",44.01],["H₂O",36.03]]},
+  {vgl:"2 H₂ + O₂ → 2 H₂O", stoffen:[["H₂",4.032],["O₂",32.00],["H₂O",36.03]]},
+  {vgl:"CaCO₃ → CaO + CO₂", stoffen:[["CaCO₃",100.09],["CaO",56.08],["CO₂",44.01]]},
+  {vgl:"2 Mg + O₂ → 2 MgO", stoffen:[["Mg",48.60],["O₂",32.00],["MgO",80.60]]},
+  {vgl:"N₂ + 3 H₂ → 2 NH₃", stoffen:[["N₂",28.02],["H₂",6.048],["NH₃",34.07]]},
+  {vgl:"S + O₂ → SO₂", stoffen:[["S",32.06],["O₂",32.00],["SO₂",64.06]]}
+];
+const MASSAS = [4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 250];
+let drill = null, drillGoed = 0, drillTotaal = 0;
+
+function nieuweDrill(){
+  const r = REACTIES[Math.floor(Math.random() * REACTIES.length)];
+  let i = Math.floor(Math.random() * r.stoffen.length), j;
+  do { j = Math.floor(Math.random() * r.stoffen.length); } while (j === i);
+  const massa = MASSAS[Math.floor(Math.random() * MASSAS.length)];
+  const vf = r.stoffen[i][0], mv = r.stoffen[i][1];
+  const wf = r.stoffen[j][0], mw = r.stoffen[j][1];
+  drill = {vf, mv, wf, mw, massa, antw: massa * mw / mv, tries: 0};
+  document.getElementById('drill-body').innerHTML = `
+    <p class="drill-vgl">${r.vgl}</p>
+    <p class="vraag">Gegeven: <strong>${mooi(massa)} g ${vf}</strong>. Bereken hoeveel gram ${wf} daarbij hoort volgens de massaverhouding.</p>
+    <div class="antwoordrij">
+      <label for="drill-in">Jouw antwoord</label>
+      <input id="drill-in" inputmode="decimal" autocomplete="off" placeholder="...">
+      <span class="unit">g</span>
+      <button class="btn" id="drill-check">Controleer</button>
+      <button class="btn ghost" id="drill-nieuw">Nieuwe opgave</button>
+    </div>
+    <p class="feedback" id="drill-fb" aria-live="polite"></p>`;
+  document.getElementById('drill-check').addEventListener('click', drillCheck);
+  document.getElementById('drill-nieuw').addEventListener('click', nieuweDrill);
+  const di = document.getElementById('drill-in');
+  di.addEventListener('keydown', e => { if (e.key === 'Enter') drillCheck(); });
+  di.focus();
+}
+
+function drillCheck(){
+  if (!drill) return;
+  const inp = document.getElementById('drill-in');
+  const fb = document.getElementById('drill-fb');
+  const val = parseNum(inp.value);
+  if (!isFinite(val)){
+    fb.className = 'feedback fout';
+    fb.textContent = 'Vul eerst een getal in.';
+    return;
+  }
+  drill.tries++;
+  const d = drill;
+  const som = `${mooi(d.massa)} × ${mooi(d.mw)} ÷ ${mooi(d.mv)} = ${sig3(d.antw)} g ${d.wf}`;
+  if (Math.abs(val - d.antw) / d.antw <= 0.03){
+    if (drill.tries === 1) drillGoed++;
+    drillTotaal++;
+    inp.disabled = true;
+    fb.className = 'feedback goed';
+    fb.innerHTML = 'Goed! x = ' + som + '.';
+    drillScore();
+  } else if (drill.tries >= 2){
+    drillTotaal++;
+    inp.disabled = true;
+    fb.className = 'feedback fout';
+    fb.innerHTML = 'Het juiste antwoord is ' + sig3(d.antw) + ' g ' + d.wf + ': x = ' + som + '.';
+    drillScore();
+  } else {
+    fb.className = 'feedback fout';
+    fb.innerHTML = 'Nog niet goed. De massaverhouding is ' + d.vf + ' : ' + d.wf + ' = ' + mooi(d.mv) + ' : ' + mooi(d.mw) +
+      '. Vul die twee getallen in je verhoudingstabel in.';
+  }
+}
+
+function drillScore(){
+  document.getElementById('drill-score').textContent =
+    drillGoed + ' van ' + drillTotaal + ' in één keer goed' +
+    (drillTotaal - drillGoed ? ' · ' + (drillTotaal - drillGoed) + ' na een tweede poging' : '');
+}
+
+/* ---------- starten ---------- */
+render();
+nieuweDrill();
+</script>
+</body>
+</html>
